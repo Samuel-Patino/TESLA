@@ -545,3 +545,20 @@
   }
 
 })();
+
+// iPhone pantalla completa: abre (navegando, no en iframe) la URL local de la app intermediaria
+(function () {
+  const form = document.getElementById('iosPropiaForm');
+  const input = document.getElementById('iosPropiaUrl');
+  if (!form || !input) return;
+  const CLAVE = 'velox_ios_espejo_url';
+  try { input.value = localStorage.getItem(CLAVE) || ''; } catch (e) {}
+  form.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    let url = input.value.trim();
+    if (!url) return;
+    if (!/^https?:\/\//i.test(url)) url = 'http://' + url;
+    try { localStorage.setItem(CLAVE, url); } catch (e) {}
+    location.href = url;
+  });
+})();

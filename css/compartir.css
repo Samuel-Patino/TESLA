@@ -662,3 +662,13 @@ input:checked + .slider:before { transform: translateX(20px); }
   .info-card h1 { font-size: 26px; }
   .stream-overlay { bottom: 12px; }
 }
+
+/* iPhone pantalla completa vía app intermediaria (red local) */
+.ios-espejo { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
+.ios-espejo-tit { font-weight: 700; margin-bottom: 6px; }
+.ios-espejo-tit small { font-weight: 400; opacity: .6; }
+.ios-espejo p { margin: 0 0 10px; font-size: 14px; opacity: .8; }
+.ios-espejo-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.ios-btn { padding: 10px 16px; border-radius: 10px; background: #3aa8ff; color: #fff; font-weight: 700; text-decoration: none; border: 0; font-size: 15px; cursor: pointer; }
+.ios-espejo-propia { display: flex; gap: 8px; margin-top: 10px; }
+.ios-espejo-propia input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: rgba(0,0,0,.3); color: inherit; font-size: 15px; }

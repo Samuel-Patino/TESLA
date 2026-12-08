@@ -100,6 +100,20 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
           <span><b>Consejo Pro:</b> Conecta el Wi-Fi del Tesla al punto de acceso (Hotspot) de tu celular para máxima velocidad y cero consumo de datos.</span>
         </div>
+
+        <div class="ios-espejo" id="iosEspejo">
+          <div class="ios-espejo-tit">iPhone · pantalla completa <small>(app intermediaria, red local)</small></div>
+          <p>1. Conecta el Tesla al Hotspot del iPhone. 2. En el iPhone abre la app e inicia la transmisión. 3. Toca su botón aquí:</p>
+          <div class="ios-espejo-btns">
+            <a class="ios-btn" href="http://6.6.6.6">AirTesla</a>
+            <a class="ios-btn" href="http://240.3.3.3">TslaMirror</a>
+            <a class="ios-btn" href="http://192.0.0.2:8080">FluxCast</a>
+          </div>
+          <form class="ios-espejo-propia" id="iosPropiaForm">
+            <input id="iosPropiaUrl" type="text" inputmode="url" placeholder="Otra app: http://IP:puerto" autocomplete="off">
+            <button type="submit" class="ios-btn">Abrir</button>
+          </form>
+        </div>
       </div>
     </div>
 
@@ -159,7 +173,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
             <span>Aviso para iPhone (iOS)</span>
           </div>
-          <p>Apple no permite que ningún navegador web grabe otras apps en iOS. Para vincular con el auto, transmite tu <b>Cámara en vivo (Dashcam/Espejo)</b>. Para pantalla completa en iOS se requiere una app de App Store.</p>
+          <p>Apple no permite que ningún navegador web grabe otras apps en iOS. Para vincular con el auto, transmite tu <b>Cámara en vivo (Dashcam/Espejo)</b>. Para pantalla completa usa una app intermediaria (AirTesla, TslaMirror o FluxCast) con el Tesla conectado a tu Hotspot, y abre su botón en la pantalla de Compartir del Tesla.</p>
         </div>
 
         <div class="opt-box">
