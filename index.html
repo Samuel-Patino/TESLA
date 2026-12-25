@@ -10,100 +10,64 @@
 <meta name="application-name" content="MENÚ">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>MENÚ</title>
-<meta name="theme-color" content="#05070d">
+<meta name="theme-color" content="#0c0f14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/jarvis.css">
 <style>
   :root{
-    --bg:#05070d;
-    --panel:rgba(255,255,255,.035);
-    --line:rgba(255,255,255,.08);
-    --txt:#eef3ff;
-    --mut:rgba(226,234,255,.45);
-    --a1:#3aa8ff; --a2:#7b5cff;
-    --w1:#33ccff; --w2:#14e0b4;
+    --bg:#0c0f14; --tile:#171c24; --tile-on:#202733; --line:#28303c;
+    --txt:#f2f5fa; --mut:#a3adbd;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
-  body{
-    background:var(--bg);color:var(--txt);
-    font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    overflow:hidden;user-select:none;-webkit-user-select:none;
+  body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    overflow:hidden;user-select:none;-webkit-user-select:none}
+
+  .app{height:100%;display:flex;flex-direction:column;gap:clamp(16px,2.6vh,28px);padding:clamp(16px,2.6vh,28px) clamp(18px,2.2vw,36px)}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,#3aa8ff,#7b5cff)}
+  .logo svg{width:25px;height:25px}
+  .brand-name{font-size:24px;font-weight:800}
+  .hdr-right{display:flex;align-items:center;gap:20px}
+  .gps-status{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--mut)}
+  .dot{width:9px;height:9px;border-radius:50%;background:#ffb020}
+  .dot.ok{background:#2ee59d}
+  .fecha{font-size:16px;font-weight:500;color:var(--mut)}
+  .clock{font-size:36px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .icon-btn{width:50px;height:50px;border-radius:14px;border:0;background:var(--tile);color:var(--txt);display:grid;place-items:center;cursor:pointer}
+  .icon-btn:active{background:var(--tile-on)}
+  .icon-btn svg{width:22px;height:22px}
+
+  /* Dos módulos por fila; si el total es impar, los tres últimos comparten la fila de abajo */
+  main{flex:1;min-height:0}
+  .modules{height:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:clamp(12px,1.4vw,20px)}
+  .card{grid-column:span 3;display:flex;flex-direction:column;justify-content:space-between;min-width:0;
+    padding:clamp(20px,2.4vw,36px);border-radius:26px;text-decoration:none;color:var(--txt);
+    background:var(--tile);border:1px solid var(--line);transition:background .15s,transform .15s}
+  .card:nth-child(3):nth-last-child(3),.card:nth-child(3):nth-last-child(3)~.card{grid-column:span 2}
+  .card:active{background:var(--tile-on);transform:scale(.985)}
+  @media (hover:hover){.card:hover{background:var(--tile-on)}}
+  .card:focus-visible,.icon-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+  .card-ico{flex:none;width:clamp(66px,11vh,96px);aspect-ratio:1;border-radius:24%;display:grid;place-items:center;color:#fff;background:var(--c)}
+  .card-ico svg{width:54%;height:54%}
+  .speed{--c:#2f7df6}.waze{--c:#33ccff}.mirror{--c:#8b5cf6}.whatsapp{--c:#1fb457}.juegos{--c:#f2652a}
+  .card h2{font-size:clamp(24px,2.7vw,40px);font-weight:750;line-height:1.1;letter-spacing:-.025em}
+  .card p{margin-top:6px;font-size:clamp(15px,1.3vw,19px);font-weight:500;color:var(--mut)}
+
+  @media (max-width:760px){
+    body{overflow:auto}.app{height:auto;min-height:100%}
+    .fecha,.gps-status{display:none}
+    .modules{height:auto;grid-template-columns:1fr;grid-auto-rows:auto}
+    .modules .card{grid-column:1/-1!important;flex-direction:row;justify-content:flex-start;align-items:center;gap:18px;padding:18px}
   }
-
-  .bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-  .orb{position:absolute;border-radius:50%;filter:blur(100px);opacity:.45}
-  .orb.o1{width:50vw;height:50vw;left:-10vw;top:-15vw;background:radial-gradient(circle,#1b4dff 0%,transparent 65%)}
-  .orb.o2{width:50vw;height:50vw;right:-10vw;bottom:-15vw;background:radial-gradient(circle,#00c2ff 0%,transparent 65%)}
-
-  .app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(20px,3.5vh,40px) clamp(24px,4vw,60px)}
-
-  /* Barra superior minimalista */
-  header{display:flex;align-items:center;justify-content:space-between}
-  .brand{display:flex;align-items:center;gap:12px}
-  .logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
-    background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 8px 24px rgba(58,120,255,.35)}
-  .logo svg{width:22px;height:22px}
-  .brand-name{font-size:20px;font-weight:900;letter-spacing:.22em}
-
-  .hdr-right{display:flex;align-items:center;gap:14px}
-  .gps-status{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--mut)}
-  .dot{width:8px;height:8px;border-radius:50%;background:#ffb020;box-shadow:0 0 8px #ffb020}
-  .dot.ok{background:#2ee59d;box-shadow:0 0 8px #2ee59d}
-  .clock{font-size:22px;font-weight:800;color:var(--txt);font-variant-numeric:tabular-nums;letter-spacing:.04em;margin:0 4px}
-  .icon-btn{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(14px);
-    color:var(--txt);display:grid;place-items:center;cursor:pointer;transition:transform .12s,background .2s}
-  .icon-btn:active{transform:scale(.92);background:rgba(255,255,255,.12)}
-  .icon-btn svg{width:20px;height:20px}
-
-  /* Centro: Tarjetas Minimalistas */
-  main{flex:1;display:flex;align-items:center;justify-content:center;padding:20px 0}
-  .modules{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,1.8vw,28px);width:100%;max-width:1440px}
-  
-  .card{
-    position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
-    min-height:clamp(260px,44vh,390px);padding:clamp(20px,2vw,36px);
-    border-radius:32px;text-decoration:none;color:var(--txt);
-    background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
-    border:1px solid rgba(255,255,255,.08);
-    box-shadow:0 30px 60px -20px rgba(0,0,0,.6);
-    transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .22s,box-shadow .22s;
-  }
-  .card:hover,.card:focus-visible{transform:translateY(-6px);border-color:rgba(255,255,255,.2);box-shadow:0 35px 70px -15px rgba(0,0,0,.8)}
-  .card:active{transform:scale(.97)}
-
-  .card-ico{
-    width:84px;height:84px;border-radius:26px;display:grid;place-items:center;margin-bottom:20px;
-    transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s;
-  }
-  .speed .card-ico{background:linear-gradient(135deg,var(--a1),var(--a2));box-shadow:0 14px 34px rgba(58,120,255,.35)}
-  .waze .card-ico{background:linear-gradient(135deg,var(--w1),var(--w2));box-shadow:0 14px 34px rgba(51,204,255,.3)}
-  .mirror .card-ico{background:linear-gradient(135deg,#a855f7,#6366f1);box-shadow:0 14px 34px rgba(168,85,247,.35)}
-  .whatsapp .card-ico{background:linear-gradient(135deg,#25D366,#128C7E);box-shadow:0 14px 34px rgba(37,211,102,.35)}
-  .juegos .card-ico{background:linear-gradient(135deg,#f97316,#ef4444);box-shadow:0 14px 34px rgba(249,115,22,.35)}
-  .card:hover .card-ico{transform:scale(1.06)}
-  .card-ico svg{width:42px;height:42px}
-
-  .card h2{font-size:clamp(22px,2.2vw,34px);font-weight:900;letter-spacing:-.02em}
-  .card p{margin-top:8px;font-size:clamp(13px,1.1vw,16px);font-weight:500;color:var(--mut);letter-spacing:.02em}
-
-  footer{display:flex;justify-content:center;align-items:center;font-size:12px;color:rgba(226,234,255,.25);letter-spacing:.1em;text-transform:uppercase}
-
-  .modules .card{min-height:clamp(180px,34vh,300px)}
-  @media (max-width:680px){
-    body{overflow:auto}
-    .modules{grid-template-columns:1fr}
-    .card{min-height:200px}
-  }
+  @media (prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
 </head>
 <body>
-<div class="bg" aria-hidden="true">
-  <div class="orb o1"></div><div class="orb o2"></div>
-</div>
-
 <div class="app">
   <header>
     <div class="brand">
@@ -114,6 +78,7 @@
     </div>
     <div class="hdr-right">
       <div class="gps-status" id="gpsStatus"><span class="dot" id="gpsDot"></span><span id="gpsTxt">GPS</span></div>
+      <span class="fecha" id="fecha"></span>
       <span class="clock" id="clock">--:--</span>
       <button class="icon-btn" id="fsBtn" aria-label="Pantalla completa" title="Pantalla completa">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
@@ -127,16 +92,14 @@
         <div class="card-ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-5"/><path d="M3.5 18a9 9 0 1 1 17 0"/><circle cx="12" cy="14" r="1.6" fill="#fff"/></svg>
         </div>
-        <h2>Velocímetro</h2>
-        <p>HUD &amp; Sonido de Motor</p>
+        <div><h2>Velocímetro</h2><p>HUD y sonido de motor</p></div>
       </a>
 
       <a class="card waze" id="openWaze" href="waze.html">
         <div class="card-ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="#04121b" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><rect x="8.5" y="7.2" width="7" height="5" rx="1.2"/><circle cx="12" cy="9.7" r="1.3"/></svg>
         </div>
-        <h2>Waze</h2>
-        <p>Radares &amp; Navegación</p>
+        <div><h2>Waze</h2><p>Radares y navegación</p></div>
       </a>
 
       <a class="card mirror" id="openMirror" href="compartir.html">
@@ -147,16 +110,14 @@
             <path d="M17 6H7"/>
           </svg>
         </div>
-        <h2>Compartir Pantalla</h2>
-        <p>Screen Mirror Celular</p>
+        <div><h2>Compartir Pantalla</h2><p>Tu celular en el carro</p></div>
       </a>
 
       <a class="card whatsapp" id="openWhatsApp" href="https://web.whatsapp.com/" target="_blank" rel="noopener">
         <div class="card-ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="#fff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
         </div>
-        <h2>WhatsApp</h2>
-        <p>Mensajería Web</p>
+        <div><h2>WhatsApp</h2><p>Mensajería web</p></div>
       </a>
 
       <a class="card juegos" id="openJuegos" href="juegos.html">
@@ -167,26 +128,10 @@
             <path d="M15.5 12h.01M17.5 10.5h.01"/>
           </svg>
         </div>
-        <h2>Juegos</h2>
-        <p>Biblioteca Web</p>
-      </a>
-
-      <a class="card jarvis" id="openJarvis" href="#" aria-haspopup="dialog">
-        <div class="card-ico" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"/>
-            <circle cx="12" cy="12" r="5"/>
-            <circle cx="12" cy="12" r="1.6" fill="#fff"/>
-            <path d="M12 3v4M12 17v4M3 12h4M17 12h4"/>
-          </svg>
-        </div>
-        <h2>JARVIS</h2>
-        <p>Acceso con contraseña</p>
+        <div><h2>Juegos</h2><p>Biblioteca web</p></div>
       </a>
     </nav>
   </main>
-
-  <footer>MENÚ</footer>
 </div>
 
 <script>
@@ -196,6 +141,7 @@ const $ = id => document.getElementById(id);
 function tick(){
   const d = new Date();
   $('clock').textContent = d.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit',hour12:false});
+  $('fecha').textContent = d.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'});
 }
 tick(); setInterval(tick, 10000);
 
@@ -215,29 +161,5 @@ $('fsBtn').onclick = () => {
   else (document.exitFullscreen || document.webkitExitFullscreen).call(document);
 };
 </script>
-<dialog class="jarvis-dialogo" id="jarvisDialogo" aria-labelledby="jarvisTitulo">
-  <h2 id="jarvisTitulo">JARVIS</h2>
-  <p>Ingresa la contraseña</p>
-  <div class="jarvis-puntos" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-  <div class="jarvis-mensaje" id="jarvisMensaje" role="alert"></div>
-  <div class="jarvis-teclado">
-    <button type="button" data-digito="1">1</button>
-    <button type="button" data-digito="2">2</button>
-    <button type="button" data-digito="3">3</button>
-    <button type="button" data-digito="4">4</button>
-    <button type="button" data-digito="5">5</button>
-    <button type="button" data-digito="6">6</button>
-    <button type="button" data-digito="7">7</button>
-    <button type="button" data-digito="8">8</button>
-    <button type="button" data-digito="9">9</button>
-    <button type="button" class="accion" data-accion="cerrar">Cerrar</button>
-    <button type="button" data-digito="0">0</button>
-    <button type="button" class="accion" data-accion="borrar" aria-label="Borrar">Borrar</button>
-  </div>
-</dialog>
-
-<script src="js/jarvis-cifrado.js"></script>
-<script src="js/jarvis-candado.js"></script>
-<script src="js/jarvis.js"></script>
 </body>
 </html>
