@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>MENÚ · Franjas</title><link rel="icon" href="../icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&display=swap">
+<link rel="stylesheet" href="../css/jarvis.css"><link rel="stylesheet" href="comun.css">
+<style>
+body{font-family:"Big Shoulders Display",Impact,sans-serif;background:#fff;color:#111;font-weight:800}
+.f{position:fixed;inset:0;display:flex}
+.f a{position:relative;flex:1 1 0;min-width:0;overflow:hidden;background:var(--c);color:var(--t);transition:flex-grow .45s cubic-bezier(.3,.9,.3,1);animation:subir .7s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(var(--i)*70ms)}
+@keyframes subir{from{transform:translateY(100%)}}
+.f b{position:absolute;left:50%;bottom:calc(var(--pie) + 14px);writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);font-weight:900;font-size:var(--m,9vw);line-height:.86;white-space:nowrap;letter-spacing:-.01em}
+.f svg{position:absolute;top:92px;left:50%;height:24vh;width:24vh;transform:translateX(-50%)}
+.f .g{transform-box:fill-box;transform-origin:center;animation:gira 14s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
+.f .v{animation:vai 2.6s ease-in-out infinite alternate}@keyframes vai{to{transform:translateY(-7px)}}
+@media(hover:hover){.f a:hover{flex-grow:1.55}}
+.f a.ya{flex-grow:60}.f a.ya b{opacity:0}
+header{position:fixed;z-index:4;left:0;right:0;top:0;height:74px;padding:0 16px 0 24px;background:#111;color:#fff;display:flex;align-items:center;justify-content:space-between;font-size:44px;font-weight:900;line-height:1}
+header span:nth-child(2){font-size:26px}
+@media(max-width:680px){.f{flex-direction:column;padding:74px 0 60px}.f b{writing-mode:initial;transform:none;left:20px;bottom:auto;top:20%;font-size:44px}.f svg{left:auto;right:10px;top:4px;height:80px;width:80px;transform:none}header span:nth-child(2){display:none}}
+</style></head><body data-opcion="4">
+<header><span data-reloj></span><span data-fecha></span><button data-fs></button></header><nav class="f" id="f" aria-label="Módulos"></nav>
+<script src="comun.js"></script><script src="../js/jarvis-cifrado.js"></script><script src="../js/jarvis-candado.js"></script><script src="../js/jarvis.js"></script>
+<script>{
+// color, texto, alto máximo de letra y dibujo geométrico de cada franja
+const D={velocidad:['#ff3b1d','#fff','14vh','<circle cx="50" cy="50" r="48" fill="#fff"/><path d="M50 50L50 6A44 44 0 0 1 88 28Z" fill="#ffc400"/><path d="M50 50L88 28A44 44 0 0 1 94 50Z" fill="#111"/><g class="g"><path d="M46 56L50 10L54 56Z" fill="#ff3b1d"/></g><circle cx="50" cy="50" r="8" fill="#111"/>'],
+waze:['#25c4f5','#0b1e4a','24vh','<ellipse cx="50" cy="92" rx="26" ry="6" fill="#0b1e4a"/><g class="v"><path d="M50 90C24 62 18 50 18 38a32 32 0 0 1 64 0c0 12-6 24-32 52z" fill="#fff"/><circle cx="50" cy="38" r="17" fill="#ff3b1d"/></g>'],
+compartir:['#ffc400','#111','8.2vh','<rect x="28" y="4" width="44" height="92" rx="9" fill="#111"/><rect x="33" y="12" width="34" height="70" fill="#fff"/><g class="v"><circle cx="50" cy="38" r="13" fill="#ff3b1d"/><path d="M33 82V70L45 56L56 68L67 58V82Z" fill="#1747ff"/></g>'],
+whatsapp:['#0fbf5c','#fff','14.5vh','<path d="M4 8H78V60H30L12 78V60H4Z" fill="#fff"/><path d="M40 42H96V82H90V96L76 82H40Z" fill="#0b4a2a"/><g fill="#ffc400"><circle cx="54" cy="62" r="5"/><circle cx="68" cy="62" r="5"/><circle cx="82" cy="62" r="5"/></g>'],
+juegos:['#1747ff','#fff','19vh','<rect x="4" y="4" width="44" height="44" fill="#ffc400"/><circle cx="74" cy="26" r="22" fill="#ff3b1d"/><path d="M26 52L50 96H2Z" fill="#25c4f5"/><g class="g"><path d="M68 54h12v15h15v12H80v15H68V81H53V69h15z" fill="#fff"/></g>'],
+jarvis:['#f4f0e8','#111','20vh','<circle cx="50" cy="50" r="48" fill="#111"/><g class="g"><path d="M50 12A38 38 0 0 1 88 50H74A24 24 0 0 0 50 26ZM50 88A38 38 0 0 1 12 50H26A24 24 0 0 0 50 74Z" fill="#25c4f5"/></g><circle cx="50" cy="50" r="13" fill="#ff3b1d"/>']};
+f.innerHTML=MODULOS.map((m,i)=>{const[c,t,h,g]=D[m.id];return`<a href="${m.href}" style="--c:${c};--t:${t};--i:${i}"><svg viewBox="0 0 100 100" aria-hidden="true">${g}</svg><b>${m.nombre}</b></a>`}).join('');
+// Cada nombre crece hasta llenar el alto libre de su franja sin tocar el dibujo
+const ajustar=()=>{if(innerWidth<=680){f.querySelectorAll('b').forEach(b=>b.style.removeProperty('--m'));return}const libre=innerHeight*.76-92-62-14-26,ancho=innerWidth/6;f.querySelectorAll('b').forEach(b=>{b.style.setProperty('--m','100px');b.style.setProperty('--m',Math.min(ancho*.82,100*libre/b.offsetHeight)+'px')})};
+ajustar();document.fonts.ready.then(ajustar);document.fonts.load('900 40px "Big Shoulders Display"').then(ajustar);addEventListener('resize',ajustar);
+[...f.children].forEach((a,i)=>a.onclick=e=>{e.preventDefault();const m=MODULOS[i];if(m.id!=='jarvis'&&!m.externo)a.classList.add('ya');abrirModulo(m,430)});
+}</script></body></html>

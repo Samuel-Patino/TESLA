@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>MENÚ · Tablero clásico</title><link rel="icon" href="../icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../css/jarvis.css"><link rel="stylesheet" href="comun.css">
+<style>
+body{font-family:Jost,Futura,"Century Gothic",sans-serif;color:#f3ecda;background:radial-gradient(120% 90% at 50% 0,#1f5a43,#0f3a2b 60%,#092519)}
+body::before{content:"";position:fixed;inset:0;background:repeating-linear-gradient(90deg,#0002 0 2px,#fff0 2px 7vw)}
+.tablero{position:fixed;inset:0 0 var(--pie);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;padding:1.5vh 2vw;gap:1.5vw}
+svg.reloj{display:block;overflow:visible}
+#grande{height:min(calc(100vh - 82px),60vw);aspect-ratio:1}
+.lado{width:min(100%,calc(52vh));display:grid;justify-items:center;gap:2vh;text-align:center}
+#chico{width:88%;aspect-ratio:1}
+.zona{cursor:pointer}.zona text,.zona .ico{transition:fill .25s,color .25s}
+#aguja{transition:transform .9s cubic-bezier(.3,1.5,.5,1);transform-origin:300px 300px}
+.elegido{min-height:9.5vh}.elegido b{display:block;font-weight:500;font-size:clamp(26px,min(3vw,5vh),44px);line-height:1.05}
+.elegido span{font-size:clamp(16px,2.3vh,21px);color:#d5dfcf}
+#abrir{width:min(74%,34vh);aspect-ratio:1;border:0;border-radius:50%;color:#fff;font-weight:600;font-size:clamp(20px,3.4vh,32px);
+ background:radial-gradient(circle at 38% 28%,#f0604f,#b51f1b 48%,#7a0f10);box-shadow:0 0 0 .9vh #d9dcd9,0 0 0 1.3vh #6d7472,0 0 0 2.2vh #eceeec,0 0 0 2.5vh #555c59,0 4vh 5vh #0007;margin:3vh}
+#abrir:active{transform:scale(.96)}
+.fecha{font-size:clamp(16px,2.4vh,22px)}
+.lado [data-fs]{position:fixed;top:12px;right:14px}
+@media(max-width:760px){body{overflow:auto}.tablero{position:relative;grid-template-columns:1fr;padding-bottom:80px}#grande{height:auto;width:94vw}.lado:first-child{display:none}}
+</style></head><body data-opcion="2">
+<div class="tablero"><div class="lado"><svg class="reloj" id="chico" viewBox="0 0 600 600" role="img" aria-label="Reloj"></svg><div class="fecha" data-fecha></div></div>
+<svg class="reloj" id="grande" viewBox="0 0 600 600" role="group" aria-label="Módulos"></svg>
+<div class="lado"><div class="elegido" aria-live="polite"><b id="nom"></b><span id="des"></span></div><button id="abrir">Abrir</button><button data-fs></button></div></div>
+<script src="comun.js"></script><script src="../js/jarvis-cifrado.js"></script><script src="../js/jarvis-candado.js"></script><script src="../js/jarvis.js"></script>
+<script>{
+const pol=(r,g)=>[300+r*Math.sin(g*Math.PI/180),300-r*Math.cos(g*Math.PI/180)];
+const lin=(r0,r1,g,w,c)=>{const[a,b]=pol(r0,g),[d,e]=pol(r1,g);return`<path d="M${a} ${b}L${d} ${e}" stroke="${c}" stroke-width="${w}"/>`};
+const caja=id=>`<defs><linearGradient id="m${id}" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset=".35" stop-color="#9aa3a0"/><stop offset=".55" stop-color="#eef1ef"/><stop offset="1" stop-color="#59615e"/></linearGradient><radialGradient id="e${id}" cx=".45" cy=".35"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#e9deC4"/></radialGradient></defs>
+<ellipse cx="300" cy="322" rx="296" ry="290" fill="#0005"/><circle cx="300" cy="300" r="298" fill="url(#m${id})"/><circle cx="300" cy="300" r="276" fill="#2b302e"/><circle cx="300" cy="300" r="268" fill="url(#e${id})"/>`;
+const vidrio='<path d="M88 190A240 240 0 0 1 420 76A330 330 0 0 0 88 190" fill="#fff" opacity=".5" pointer-events="none"/>';
+// Reloj analógico con la hora real
+const nums=Array.from({length:12},(_,i)=>{const[a,b]=pol(196,(i+1)*30);return`<text x="${a}" y="${b+17}" font-size="50" font-weight="500" text-anchor="middle" fill="#1c211f">${i+1}</text>`}).join('');
+chico.innerHTML=caja('a')+Array.from({length:60},(_,i)=>lin(i%5?250:240,262,i*6,i%5?3:7,'#1c211f')).join('')+nums+'<g id="hh"><path d="M292 330L296 175H304L308 330Z" fill="#1c211f"/></g><g id="mm"><path d="M293 340L297 85H303L307 340Z" fill="#1c211f"/></g><g id="ss"><path d="M300 350V70" stroke="#c8261f" stroke-width="3"/></g><circle cx="300" cy="300" r="14" fill="#c8261f"/>'+vidrio;
+const giro=(id,g)=>document.getElementById(id).setAttribute('transform',`rotate(${g} 300 300)`);
+const hora=()=>{const d=ahora(),s=new Date().getSeconds();giro('hh',d.getHours()%12*30+d.getMinutes()/2);giro('mm',d.getMinutes()*6+s/10);giro('ss',s*6)};hora();setInterval(hora,1000);
+// Dial principal: seis zonas, la aguja señala el módulo elegido
+const A=i=>-125+i*50;
+grande.innerHTML=caja('b')+Array.from({length:51},(_,i)=>lin(i%5?250:238,262,-150+i*6,i%5?3:7,'#1c211f')).join('')+
+ MODULOS.map((m,i)=>{const a=A(i),[x0,y0]=pol(262,a-25),[x1,y1]=pol(262,a+25),[u,v]=pol(90,a+25),[p,q]=pol(90,a-25),[ix,iy]=pol(172,a);const l=m.nombre.split(' ');
+ return`<g class="zona" data-i="${i}" role="button" tabindex="0" aria-label="${m.nombre}"><path d="M${x0} ${y0}A262 262 0 0 1 ${x1} ${y1}L${u} ${v}A90 90 0 0 0 ${p} ${q}Z" fill="#1c5a43" fill-opacity="0"/>
+ <g transform="translate(${ix-27} ${iy-46})"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${m.trazo}</svg></g>
+ ${l.map((w,k)=>`<text x="${ix}" y="${iy+30+k*23}" font-size="23" font-weight="600" text-anchor="middle" fill="currentColor">${w}</text>`).join('')}</g>`}).join('')+
+ '<text x="300" y="502" font-size="34" font-weight="600" text-anchor="middle" fill="#1c5a43">MENÚ</text><g id="aguja"><path d="M291 345L298 190H302L309 345Z" fill="#c8261f"/><path d="M302 190L309 345H300V190Z" fill="#8d1513"/></g><circle cx="300" cy="300" r="34" fill="url(#mb)"/><circle cx="300" cy="300" r="22" fill="#2b302e"/>'+vidrio;
+let sel=-1;const zonas=[...grande.querySelectorAll('.zona')];
+function elegir(i){sel=i;aguja.style.transform=`rotate(${A(i)}deg)`;nom.textContent=MODULOS[i].nombre;des.textContent=MODULOS[i].desc;zonas.forEach((z,k)=>{z.style.color=k===i?'#b51f1b':'#1c211f';z.firstElementChild.setAttribute('fill-opacity',k===i?.13:0)})}
+zonas.forEach((z,i)=>{const f=()=>i===sel?abrirModulo(MODULOS[i]):elegir(i);z.onclick=f;z.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+abrir.onclick=()=>abrirModulo(MODULOS[sel]);
+elegir(5);setTimeout(()=>elegir(0),SIN_MOVIMIENTO?0:700);
+}</script></body></html>

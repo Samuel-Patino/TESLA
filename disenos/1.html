@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>MENÚ · Autopista</title><link rel="icon" href="../icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="../css/jarvis.css"><link rel="stylesheet" href="comun.css">
+<style>
+body{font-family:Overpass,"Highway Gothic",Arial,sans-serif;color:#fff;background:#8ec5e8}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.portico{position:fixed;left:50%;top:2.5vh;width:min(94vw,1500px);transform:translateX(-50%);transform-origin:50% 60%;animation:llegar 1.5s cubic-bezier(.15,.75,.25,1) both}
+@keyframes llegar{from{transform:translateX(-50%) scale(.12)}}
+.poste{position:absolute;top:0;height:120vh;width:22px;background:linear-gradient(90deg,#6d757c,#c3cbd0 40%,#7b848b)}
+.poste.i{left:0}.poste.d{right:0}
+.viga{height:20px;margin:0 -10px;background:linear-gradient(#cdd4d8,#7b848b);position:relative}
+.cabeza{display:flex;align-items:center;justify-content:space-between;background:#16191c;margin:0 40px;padding:6px 22px 4px;border-radius:0 0 8px 8px;color:#ffd35c;font-weight:800;font-size:clamp(20px,3.4vh,34px);line-height:1.2}
+.cabeza span:nth-child(2){font-size:.7em;color:#fff}
+.senales{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vh,20px);margin:clamp(10px,2vh,18px) 40px}
+.senal{position:relative;height:clamp(150px,27vh,280px);padding:clamp(12px,2vw,26px);border-radius:16px;background:var(--c);display:flex;flex-direction:column;justify-content:space-between;
+ box-shadow:inset 0 0 0 5px var(--c),inset 0 0 0 9px #fff,0 10px 0 -4px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.senal::before{content:"";position:absolute;inset:9px;border-radius:8px;background:linear-gradient(115deg,#fff3 0 28%,#fff0 28.3%);pointer-events:none}
+.senal .ico{width:clamp(40px,7.4vh,76px);height:auto}
+.fila{display:flex;justify-content:space-between;align-items:flex-start}
+.salida{background:#fff;color:var(--c);font-weight:900;border-radius:7px;padding:7px 11px 3px;font-size:clamp(13px,1.9vh,18px);line-height:1.1}
+.senal b{display:block;font-weight:800;font-size:clamp(22px,min(3vw,4.4vh),42px);line-height:1.02;letter-spacing:-.015em}
+.senal small{font-weight:600;font-size:clamp(14px,1.9vh,18px)}
+.senal:active{transform:scale(.96)}
+.salir .portico{transition:transform .5s cubic-bezier(.6,0,1,.6);transform:translateX(-50%) scale(3.2);animation:none}
+@media(max-width:680px){body{overflow:auto}.senales{grid-template-columns:1fr;margin-inline:26px;padding-bottom:80px}.portico{position:relative}.cabeza span:nth-child(2){display:none}}
+</style></head><body data-opcion="1">
+<canvas id="c" aria-hidden="true"></canvas>
+<div class="portico"><i class="poste i"></i><i class="poste d"></i><div class="viga"></div>
+<header class="cabeza"><span data-reloj></span><span data-fecha></span><button data-fs></button></header>
+<nav class="senales" id="s" aria-label="Módulos"></nav></div>
+<script src="comun.js"></script><script src="../js/jarvis-cifrado.js"></script><script src="../js/jarvis-candado.js"></script><script src="../js/jarvis.js"></script>
+<script>{
+const COL={velocidad:'#b3261e',waze:'#0a5fb4',compartir:'#5b3a8c',whatsapp:'#0b6b43',juegos:'#c2570c',jarvis:'#1d2329'};
+s.innerHTML=MODULOS.map((m,i)=>`<a class="senal" style="--c:${COL[m.id]}" href="${m.href}"><span class="fila">${icono(m)}<span class="salida">Salida ${i+1}</span></span><span><b>${m.nombre}</b><small>${m.desc}</small></span></a>`).join('');
+let vel=1;
+[...s.children].forEach((a,i)=>a.onclick=e=>{e.preventDefault();const m=MODULOS[i];if(m.id!=='jarvis'&&!m.externo){document.body.classList.add('salir');vel=6}abrirModulo(m,430)});
+const h=ahora().getHours()+ahora().getMinutes()/60;
+// Paleta según la hora real: noche, amanecer, día o atardecer.
+const P=h<5.3||h>=18.7?{n:1,a:'#050a24',b:'#26386f',m:['#1d2b59','#141f45','#0c1430'],g:'#0b1826',r:'#1a1e29',ar:'#0a1a1c'}
+ :h<7?{a:'#5a78b8',b:'#ffd0a1',m:['#a58fb4','#6f6d99','#40507a'],g:'#47653f',r:'#474a55',ar:'#24402f'}
+ :h<17?{a:'#2f86d6',b:'#cdeaf7',m:['#8fb6cf','#5c8fa3','#3c7466'],g:'#5d9a45',r:'#5a5f66',ar:'#2b6a3a'}
+ :{a:'#3f3a86',b:'#ff9a5e',m:['#b0607f','#713f72','#40295c'],g:'#3b4a35',r:'#3a3745',ar:'#1f2b2b'};
+const x=c.getContext('2d');let W,H,Y;const est=Array.from({length:150},()=>[Math.random(),Math.random(),Math.random()*1.6+.4]);
+function medir(){const d=Math.min(devicePixelRatio,1.5);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);Y=H*.66}
+addEventListener('resize',medir);medir();
+const G=(a,b,y0,y1)=>{const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g};
+function monte(k,col,alt,sem){x.fillStyle=col;x.beginPath();x.moveTo(0,Y+2);for(let i=0;i<=W+12;i+=12){const u=i/W*k+sem;x.lineTo(i,Y-alt*(.55+.28*Math.sin(u*2.1)+.17*Math.sin(u*5.3+1)+.06*Math.sin(u*13)))}x.lineTo(W+12,Y+2);x.fill()}
+let t=0,ult=0;const A=W=>W*.62;
+function quad(z0,z1,l,r,col){const p=z=>1/z;const y0=Y+(H-Y)*p(z0),y1=Y+(H-Y)*p(z1);x.fillStyle=col;x.beginPath();x.moveTo(W/2+l*A(W)*p(z0),y0);x.lineTo(W/2+r*A(W)*p(z0),y0);x.lineTo(W/2+r*A(W)*p(z1),y1);x.lineTo(W/2+l*A(W)*p(z1),y1);x.fill()}
+function dibujar(ms){const dt=Math.min(50,ms-ult)/1000;ult=ms;t+=dt*vel*(SIN_MOVIMIENTO?0:1);
+ x.fillStyle=G(P.a,P.b,0,Y);x.fillRect(0,0,W,Y+1);
+ if(P.n){x.fillStyle='#fff';for(const[e,f,r]of est){x.globalAlpha=.3+r*.35;x.fillRect(e*W,f*Y*.8,r,r)}x.globalAlpha=1}
+ const sx=W*.5,sy=P.n?Y*.2:h>=7&&h<17?Y*.25:Y*.86,sr=H*.075;
+ for(const[k,a]of[[3.4,.1],[2,.18],[1,1]]){x.globalAlpha=a;x.fillStyle=P.n?'#eef1ff':'#fff1c4';x.beginPath();x.arc(sx,sy,sr*k,0,7);x.fill()}x.globalAlpha=1;
+ monte(3,P.m[0],H*.27,1);monte(4,P.m[1],H*.18,4);monte(6,P.m[2],H*.09,9);
+ x.fillStyle=P.g;x.fillRect(0,Y,W,H-Y);
+ for(let i=26;i>=0;i--){const a=1+(i-(t*2%1))*1.1,z0=Math.max(1,a),z1=a+.55;if(z1>1)quad(z0,z1,-9,9,P.n?'#ffffff08':'#ffffff14')}
+ quad(1,60,-1.12,1.12,P.n?'#39404f':'#d9d4c4');quad(1,60,-1,1,P.r);
+ quad(1,60,-.94,-.91,'#fff');quad(1,60,.91,.94,'#fff');
+ for(let i=30;i>=0;i--){const a=1+(i-(t*1.4%1))*1.3,z0=Math.max(1,a),z1=a+.6;if(z1>1){quad(z0,z1,-.33,-.3,'#ffe08a');quad(z0,z1,.3,.33,'#ffe08a')}}
+ for(let i=16;i>=0;i--){const z=1+(i-(t*.7%1))*1.6;if(z<.75)continue;const p=1/z,y=Y+(H-Y)*p;
+  for(const l of[-1,1]){const X=W/2+l*A(W)*p*(1.55+((i+Math.floor(t*.7))%3)*.22),q=H*.42*p;x.fillStyle=P.n?'#1c1a22':'#5a4030';x.fillRect(X-q*.03,y-q*.35,q*.06,q*.35);x.fillStyle=P.ar;x.beginPath();x.ellipse(X,y-q*.62,q*.24,q*.38,0,0,7);x.fill();x.fillStyle='#ffffff14';x.beginPath();x.ellipse(X-l*q*.06,y-q*.7,q*.13,q*.24,0,0,7);x.fill()}}
+ if(!SIN_MOVIMIENTO)requestAnimationFrame(dibujar)}
+dibujar(0);if(SIN_MOVIMIENTO)addEventListener('resize',()=>dibujar(0));
+}</script></body></html>
